@@ -60,7 +60,14 @@ jobs:
           fi
 
           PACKAGE_DIR="${PACKAGE//./\/}"
-          FILE_NAME="$(basename "$FILE_PATH")"
+          PUBLIC_TYPE="$(sed -nE 's/^[[:space:]]*public[[:space:]]+(abstract[[:space:]]+|final[[:space:]]+)?(class|interface|enum|record)[[:space:]]+([A-Za-z_][A-Za-z0-9_]*).*/\3/p' "$FILE_PATH" | head -n 1)"
+
+          if [[ -n "$PUBLIC_TYPE" ]]; then
+            FILE_NAME="$PUBLIC_TYPE.java"
+          else
+            FILE_NAME="$(basename "$FILE_PATH")"
+          fi
+
           DEST="src/main/java/$PACKAGE_DIR/$FILE_NAME"
 
           mkdir -p "$(dirname "$DEST")"
