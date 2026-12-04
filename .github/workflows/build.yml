@@ -28,32 +28,38 @@ jobs:
         with:
           gradle-version: '9.6.1'
 
-      - name: Build mod
-        run: gradle --no-daemon build
+      - name: Compile and remap mod
+        run: gradle --no-daemon clean build
 
-      - name: Verify remapped JAR exists
+      - name: Collect distributable JAR
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-dev.jar' -print -quit)"
+          mkdir -p dist
+          find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-dev.jar' -exec cp {} dist/ \;
+          test -n "$(find dist -maxdepth 1 -type f -name '*.jar' -print -quit)"
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: Arctic-Client-1.21.11
-          path: build/libs/*[!dev].jar
+          path: dist/*.jar
           if-no-files-found: error
           retention-days: 30
+
+      - name: Create source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip -r Arctic-Client-1.21.11-source.zip . \
+            -x ".git/*" ".gradle/*" "build/*" "dist/*" ".github/*" \
+               "Arctic-Client-1.21.11-source.zip"
+          unzip -t Arctic-Client-1.21.11-source.zip
 
       - name: Upload source ZIP
         uses: actions/upload-artifact@v4
         with:
           name: Arctic-Client-1.21.11-source
-          path: |
-            src/
-            build.gradle
-            settings.gradle
-            gradle.properties
-            README.md
+          path: Arctic-Client-1.21.11-source.zip
           if-no-files-found: error
           retention-days: 30
