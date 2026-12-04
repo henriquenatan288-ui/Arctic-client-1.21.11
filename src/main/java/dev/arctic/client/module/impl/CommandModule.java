@@ -43,13 +43,13 @@ public final class CommandModule extends Module {
             return;
         }
 
-        if (display == null || display.isRemoved() || display.getWorld() != client.world) {
+        if (display == null || display.isRemoved() || display.getEntityWorld() != client.world) {
             spawnDisplay();
         }
 
         if (display != null) {
             Vec3d look = client.player.getRotationVec(1.0F);
-            Vec3d target = client.player.getPos().add(look.multiply(DISTANCE));
+            Vec3d target = client.player.getEntityPos().add(look.multiply(DISTANCE));
             display.refreshPositionAndAngles(target.x, target.y, target.z,
                     client.player.getYaw(), 0.0F);
         }
@@ -69,7 +69,7 @@ public final class CommandModule extends Module {
 
         removeDisplay();
         Vec3d look = client.player.getRotationVec(1.0F);
-        Vec3d pos = client.player.getPos().add(look.multiply(DISTANCE));
+        Vec3d pos = client.player.getEntityPos().add(look.multiply(DISTANCE));
 
         ArmorStandEntity stand = new ArmorStandEntity(client.world, pos.x, pos.y, pos.z);
         stand.setNoGravity(true);
@@ -85,7 +85,7 @@ public final class CommandModule extends Module {
 
     private void removeDisplay() {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (display != null && client.world != null && display.getWorld() == client.world) {
+        if (display != null && client.world != null && display.getEntityWorld() == client.world) {
             display.discard();
         }
         display = null;
