@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "arctic",
+  "version": "${version}",
+  "name": "Arctic Client",
+  "description": "Client Fabric para Minecraft Java 1.21.11.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.arctic.client.ArcticClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
