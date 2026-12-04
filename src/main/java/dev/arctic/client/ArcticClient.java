@@ -1,7 +1,8 @@
 package dev.arctic.client;
 
-import dev.arctic.client.gui.ArcticClickGuiScreen;\nimport dev.arctic.client.module.impl.CommandModule;
+import dev.arctic.client.gui.ArcticClickGuiScreen;
 import dev.arctic.client.module.ModuleManager;
+import dev.arctic.client.module.impl.CommandModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -20,7 +21,8 @@ public final class ArcticClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        moduleManager = new ModuleManager();\n        moduleManager.register(new CommandModule());
+        moduleManager = new ModuleManager();
+        moduleManager.register(new CommandModule());
 
         clickGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arctic.clickgui",
