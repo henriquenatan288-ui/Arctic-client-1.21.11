@@ -1,0 +1,37 @@
+name: Package Arctic Client source ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip -r Arctic-Client-1.21.11-source.zip . \
+            -x ".git/*" \
+               ".github/*" \
+               "Arctic-Client-1.21.11-source.zip"
+          test -s Arctic-Client-1.21.11-source.zip
+          unzip -t Arctic-Client-1.21.11-source.zip
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arctic-Client-1.21.11-source
+          path: Arctic-Client-1.21.11-source.zip
+          if-no-files-found: error
+          compression-level: 9
+          retention-days: 30
