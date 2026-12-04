@@ -1,13 +1,37 @@
-# Arctic Client — Minecraft 1.21.11
+# Arctic Client — Minecraft Java 1.21.11
 
-Repositório do projeto Arctic Client para Minecraft Java 1.21.11 com Fabric.
+Client Fabric-only para Minecraft Java 1.21.11, Java 21 e Yarn mappings.
 
-## Download do código-fonte
+## Estado atual
 
-O workflow **Package Arctic Client source ZIP** cria um arquivo ZIP do conteúdo deste repositório sempre que houver um push na branch `main`, ou quando for iniciado manualmente pela aba **Actions**.
+Esta é a fundação inicial do projeto:
+- Inicializador client-only.
+- Gerenciador de módulos e categorias.
+- Event Bus genérico.
+- Build automatizado pelo GitHub Actions.
 
-O ZIP aparece como artefato da execução do workflow. Ele contém o código-fonte disponível no repositório; não é um mod compilado e não pode ser importado como `.jar` no launcher.
+Ainda não há módulos de gameplay, ClickGUI, HUD ou persistência de configurações nesta etapa.
 
-## Estado do projeto
+## Toolchain
 
-Estrutura e implementação do client ainda em desenvolvimento.
+- Minecraft: 1.21.11
+- Java: 21
+- Yarn: 1.21.11+build.6
+- Fabric Loader: 0.19.3
+- Fabric API: 0.141.4+1.21.11
+- Fabric Loom Remap: 1.17.13
+- Gradle: 9.6.1
+
+## Build e downloads
+
+O workflow **Build Arctic Client** executa em cada push na branch `main` e também pode ser iniciado manualmente na aba **Actions**.
+
+Quando a compilação termina com sucesso, a execução publica dois artefatos:
+- `Arctic-Client-1.21.11`: JAR remapeado para instalar como mod Fabric.
+- `Arctic-Client-1.21.11-source`: ZIP do código-fonte.
+
+Os artefatos ficam disponíveis na página da execução por 30 dias. O JAR só deve ser instalado se a execução estiver marcada como **Success**.
+
+## Instalação no launcher
+
+Baixe o artefato JAR e importe-o no perfil Fabric do Minecraft 1.21.11. Este projeto é client-only.
