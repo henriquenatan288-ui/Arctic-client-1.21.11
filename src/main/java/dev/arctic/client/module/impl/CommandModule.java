@@ -19,7 +19,6 @@ public final class CommandModule extends Module {
     private static final double DISTANCE = 2.0;
     private ArmorStandEntity display;
     private UUID displayUuid;
-    private boolean wasWorldPresent;
 
     public CommandModule() {
         super("command", "Command", ModuleCategory.MISC);
@@ -41,7 +40,6 @@ public final class CommandModule extends Module {
         if (client.world == null || client.player == null) {
             display = null;
             displayUuid = null;
-            wasWorldPresent = false;
             return;
         }
 
