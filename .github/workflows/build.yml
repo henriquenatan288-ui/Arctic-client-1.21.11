@@ -1,0 +1,59 @@
+name: Build Arctic Client
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.1'
+
+      - name: Build mod
+        run: gradle --no-daemon build
+
+      - name: Verify remapped JAR exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-dev.jar' -print -quit)"
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arctic-Client-1.21.11
+          path: build/libs/*[!dev].jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arctic-Client-1.21.11-source
+          path: |
+            src/
+            build.gradle
+            settings.gradle
+            gradle.properties
+            README.md
+          if-no-files-found: error
+          retention-days: 30
