@@ -1,0 +1,101 @@
+name: Import Java file into Arctic Client
+
+on:
+  workflow_dispatch:
+    inputs:
+      file_path:
+        description: "Caminho do arquivo .java dentro de incoming/"
+        required: true
+        default: "incoming/Example.java"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  import-java:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate and stage Java source
+        id: import
+        shell: bash
+        env:
+          FILE_PATH: ${{ inputs.file_path }}
+        run: |
+          set -euo pipefail
+
+          case "$FILE_PATH" in
+            incoming/*.java) ;;
+            *)
+              echo "::error::Only .java files inside incoming/ can be imported."
+              exit 1
+              ;;
+          esac
+
+          if [[ "$FILE_PATH" == *".."* || "$FILE_PATH" == *$'\n'* || "$FILE_PATH" == *$'\r'* ]]; then
+            echo "::error::Invalid file path."
+            exit 1
+          fi
+
+          if [[ ! -f "$FILE_PATH" || -L "$FILE_PATH" ]]; then
+            echo "::error::File not found or symbolic links are not allowed: $FILE_PATH"
+            exit 1
+          fi
+
+          if (( $(wc -c < "$FILE_PATH") > 262144 )); then
+            echo "::error::Java file exceeds the 256 KB import limit."
+            exit 1
+          fi
+
+          PACKAGE="$(sed -nE 's/^[[:space:]]*package[[:space:]]+([A-Za-z_][A-Za-z0-9_.]*)[[:space:]]*;.*/\1/p' "$FILE_PATH" | head -n 1)"
+
+          if [[ -z "$PACKAGE" ]] || [[ ! "$PACKAGE" =~ ^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$ ]]; then
+            echo "::error::A valid Java package declaration is required."
+            exit 1
+          fi
+
+          PACKAGE_DIR="${PACKAGE//./\/}"
+          FILE_NAME="$(basename "$FILE_PATH")"
+          DEST="src/main/java/$PACKAGE_DIR/$FILE_NAME"
+
+          mkdir -p "$(dirname "$DEST")"
+
+          if [[ -e "$DEST" ]]; then
+            echo "::error::Destination already exists: $DEST"
+            exit 1
+          fi
+
+          cp -- "$FILE_PATH" "$DEST"
+          echo "destination=$DEST" >> "$GITHUB_OUTPUT"
+          echo "Imported candidate: $FILE_PATH -> $DEST"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.1"
+
+      - name: Compile and validate the imported source
+        run: gradle --no-daemon clean build
+
+      - name: Commit imported Java source
+        shell: bash
+        env:
+          DESTINATION: ${{ steps.import.outputs.destination }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$DESTINATION"
+          git commit -m "Import Java source: $(basename "$DESTINATION")"
+          git push origin HEAD:main
