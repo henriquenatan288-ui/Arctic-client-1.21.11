@@ -93,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-dev.jar' -exec cp {} dist/ \\;
+          find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-dev.jar' -exec cp {} dist/ \;
           test -n "$(find dist -maxdepth 1 -type f -name '*.jar' -print -quit)"
 
       - name: Upload imported build
